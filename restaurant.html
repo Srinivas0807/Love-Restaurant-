@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kurukunda's Bhojanam – Restaurant System</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--leaf:#1E4D3B;--leaf2:#2C6B52;--tur:#F0A818;--chilli:#B8321F;--bg:#F7F5EE;--card:#fff;--ink:#1D2420;--mute:#66706A;--line:#DDE2DA;--ok:#2E8B57}
+@media(prefers-color-scheme:dark){:root{--bg:#121A16;--card:#1B2620;--ink:#EDF2EC;--mute:#9AA89F;--line:#2D3B33;--leaf:#2C6B52}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Hind,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0}
+header{background:var(--leaf);color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+header h1{font-size:21px;font-weight:800}header small{display:block;opacity:.75;font-size:13px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:transparent;border:1.5px solid rgba(255,255,255,.4);color:#fff;padding:6px 11px;border-radius:20px;font:inherit;font-size:14px;cursor:pointer}
+nav button.on{background:var(--tur);border-color:var(--tur);color:#2a1d00;font-weight:600}
+main{max-width:780px;margin:0 auto;padding:16px}
+button,select,input{font:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tur);outline-offset:2px}
+.btn{background:var(--leaf);color:#fff;border:0;padding:10px 16px;border-radius:10px;font-weight:600}
+.btn.alt{background:var(--tur);color:#2a1d00}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}.btn.sm{padding:6px 11px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin:12px 0}
+.tables button{padding:13px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.dot{display:inline-block;width:14px;height:14px;border:2px solid var(--ok);border-radius:3px;position:relative;vertical-align:-2px;margin-right:6px}
+.dot::after{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--ok)}.dot.nv{border-color:var(--chilli)}.dot.nv::after{background:var(--chilli)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{padding:5px 11px;border-radius:16px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-size:14px}.chip.on{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.dish{display:grid;grid-template-columns:80px 1fr;gap:12px}
+.pic{width:80px;height:80px;border-radius:10px;display:grid;place-items:center;font-size:40px;background:#F3E3B5}
+.price{font-weight:600;color:var(--leaf2)}.muted{color:var(--mute);font-size:14px}
+.tag{background:var(--tur);color:#2a1d00;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;margin-left:6px}
+.cartbar{position:sticky;bottom:10px;background:var(--leaf);color:#fff;border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.tl{display:flex;gap:3px;margin:10px 0}.tl div{flex:1;text-align:center;padding:7px 1px;font-size:12px;border-bottom:4px solid var(--line);color:var(--mute)}
+.tl .done{border-color:var(--leaf2);color:var(--ink)}.tl .now{border-color:var(--tur);color:var(--ink);font-weight:600}
+.banner{background:var(--ok);color:#fff;padding:13px;border-radius:12px;margin-bottom:12px;font-weight:600}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:24px;display:none;z-index:9;max-width:90vw}
+.st{padding:2px 10px;border-radius:12px;font-size:13px;font-weight:600;color:#fff;white-space:nowrap}
+.s-Placed{background:#7A7F7C}.s-Accepted{background:#3A6FB0}.s-Preparing{background:#D98A00}.s-Ready{background:var(--ok)}.s-PickedUp{background:#7B4FB0}.s-Delivered{background:var(--leaf)}
+.pub{background:#DDF0E3;color:#1E6B3C;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:600}.priv{background:var(--line);padding:2px 10px;border-radius:12px;font-size:13px;font-weight:600}
+.portal{width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;gap:14px;align-items:center}
+.portal .ic{font-size:30px}.portal b{display:block;font-size:17px}
+.game{text-align:center}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:280px;margin:10px auto}
+.grid button{aspect-ratio:1;font-size:32px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
+.stars button{font-size:30px;background:none;border:0;color:var(--tur);padding:2px}
+input[type=text],input[type=password],input[type=number],select{width:100%;padding:9px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+label{display:block;font-size:14px;color:var(--mute);margin:8px 0 3px}
+.wel{position:relative;overflow:hidden;min-height:80vh;border-radius:18px;background:radial-gradient(circle at 50% 38%,#2C6B52 0,#1E4D3B 55%,#12301F 100%);color:#fff;display:grid;place-items:center;text-align:center;padding:28px 18px}
+.wel .in{position:relative;z-index:2;max-width:520px}
+.fl{position:absolute;bottom:-14%;opacity:0;animation:fl linear infinite;user-select:none;pointer-events:none}
+@keyframes fl{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.85}100%{transform:translateY(-95vh) rotate(360deg);opacity:0}}
+.bowl{font-size:76px;position:relative;display:inline-block;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.steam{position:absolute;top:-6px;width:8px;height:30px;border-radius:8px;background:rgba(255,255,255,.55);filter:blur(4px);animation:st 2.4s ease-out infinite}
+@keyframes st{0%{transform:translateY(14px) scaleY(.5);opacity:0}40%{opacity:.8}100%{transform:translateY(-34px) scaleY(1.3);opacity:0}}
+.wel h1{font-size:clamp(34px,9vw,52px);font-weight:800;line-height:1.05;margin:10px 0 6px;animation:rise .9s both}
+.wel .sub{color:var(--tur);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:14px;animation:rise .9s .15s both}
+.wel p.t{opacity:.9;animation:rise .9s .3s both}.wel .acts{animation:rise .9s .5s both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.wel .btn.alt{font-size:18px;padding:14px 26px;border-radius:14px}
+.wel .chips{justify-content:center}.wel .chip{color:#fff;border-color:rgba(255,255,255,.45)}.wel .chip:hover{background:rgba(255,255,255,.15)}
+@media(prefers-reduced-motion:reduce){.wel *{animation:none!important}.fl{opacity:.5!important;bottom:auto!important}.wel h1,.wel .sub,.wel p.t,.wel .acts{opacity:1!important}}
+#pv{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:20;overflow:auto;padding:14px}#pv[hidden]{display:none}
+.pvbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:340px;margin:0 auto 10px}
+.rc{max-width:340px;margin:0 auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#000;background:#fff;padding:12px}
+.rc h2{text-align:center;font-size:20px;margin:0}.rc .c{text-align:center}.rc .r{display:flex;justify-content:space-between;gap:8px}
+.rc table{width:100%;border-collapse:collapse}.rc th,.rc td{padding:2px 0;text-align:right}.rc th:first-child,.rc td:first-child{text-align:left}
+.rc hr{border:0;border-top:1px dashed #000;margin:8px 0}
+@media print{body{background:#fff!important}body>*:not(#pv){display:none!important}#pv{position:static!important;background:#fff!important;padding:0!important;display:block!important;overflow:visible!important}.pvbar{display:none!important}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Kurukunda’s Bhojanam</h1><small>Scan. Order. Eat. No app needed.</small></div>
+  <nav id="nav" aria-label="Portals"></nav>
+</header>
+<div id="toast" role="status" aria-live="polite"></div>
+<main id="app"></main>
+<div id="pv" hidden role="dialog" aria-label="Bill preview"></div>
+<script>
+const CLOUD_DEFAULT={url:"https://repomnumvvltazuemoze.supabase.co",key:"sb_publishable_Jy5infoTW5ktjDpPX_AZXA_t9e5Eb6A"};
+var cloud=null,syncP=null,syncT=null,custOnly=false;
+const $=s=>document.querySelector(s),inr=n=>"₹"+n;
+const ST=["Placed","Accepted","Preparing","Ready","PickedUp","Delivered"],LBL={PickedUp:"On the way"};
+const lb=s=>LBL[s]||s;
+const S={welcome:true,role:"cust",sess:{},step:"scan",table:null,veg:"all",cat:"All",sel:{},cart:[],oid:null,atab:"Staff",game:null,qi:0,score:0,tap:0,tl:0,timer:null,
+ tables:12,
+ staff:[
+  {id:1,name:"Chef Raju",role:"chef",user:"chef",pin:"1111"},
+  {id:2,name:"Ravi",role:"waiter",user:"ravi",pin:"2222",on:false,free:true,tables:[1,2,3,4,5,6]},
+  {id:3,name:"Lakshmi",role:"waiter",user:"lakshmi",pin:"3333",on:false,free:true,tables:[7,8,9,10,11,12]},
+  {id:4,name:"Suresh",role:"cashier",user:"cashier",pin:"4444"},
+  {id:5,name:"Owner",role:"admin",user:"admin",pin:"9999"}],
+ menu:[
+  {id:1,n:"Masala Dosa",d:"Crisp rice crepe, potato masala, chutneys, sambar",p:90,v:1,c:"Tiffin",e:"🥞",on:1,a:[["Extra ghee",15],["Cheese",30]]},
+  {id:2,n:"Idli Vada Combo",d:"2 idli, 1 vada, coconut chutney, sambar",p:80,v:1,c:"Tiffin",e:"🍘",on:1,a:[["Extra sambar",10]]},
+  {id:3,n:"Veg Meals",d:"Rice, sambar, rasam, 2 curries, curd, papad",p:150,v:1,c:"Meals",e:"🍛",on:1,a:[["Extra rice",20],["Ghee",15]]},
+  {id:4,n:"Andhra Chicken Curry",d:"Spicy village-style curry, roasted spices",p:220,v:0,c:"Mains",e:"🍗",on:1,a:[["Boneless",40]]},
+  {id:5,n:"Hyderabadi Chicken Biryani",d:"Dum biryani, raita, mirchi ka salan",p:260,v:0,c:"Biryani",e:"🍚",on:1,a:[["Boiled egg",15],["Extra raita",20]],o:"Bestseller"},
+  {id:6,n:"Veg Biryani",d:"Basmati, seasonal vegetables, raita",p:180,v:1,c:"Biryani",e:"🥘",on:1,a:[["Extra raita",20]]},
+  {id:7,n:"Paneer Butter Masala",d:"Creamy tomato gravy, soft paneer",p:200,v:1,c:"Mains",e:"🧀",on:1,a:[["Butter naan",35]]},
+  {id:8,n:"Fish Fry",d:"Coastal masala-marinated, shallow fried",p:240,v:0,c:"Starters",e:"🐟",on:1,a:[["Extra piece",70]]},
+  {id:9,n:"Filter Coffee",d:"Strong decoction, frothy milk",p:30,v:1,c:"Drinks",e:"☕",on:1,a:[]},
+  {id:10,n:"Gulab Jamun (2)",d:"Warm, soaked in cardamom syrup",p:60,v:1,c:"Sweets",e:"🍮",on:1,a:[["Ice cream",30]]}],
+ orders:[],tabs:{},bills:[],q:"",mo:{table:1,lines:[],phone:""},cfg:{gst:5,svc:0,tierR:5,tierG:10,goldVisits:4,ptsPer:10,redeemPts:100,redeemVal:50,freeAt:500,name:"Kurukunda’s Bhojanam",addr:"",phone:"",gstin:"",foot:"Thank you! Visit again."},members:{"9999999999":{visits:5,points:240,spent:4200},"8888888888":{visits:1,points:40,spent:380}},sid:null,nextSid:1,flash:null,nextId:101,nextStaff:6,nextMenu:11};
+const QUIZ=[["Which state is the home of Hyderabadi biryani?",["Telangana","Kerala","Punjab"],0],["Dosa batter is made from rice and…?",["Wheat","Urad dal","Corn"],1],["Which spice gives biryani its golden colour?",["Saffron","Cumin","Mustard"],0]];
+const mine=()=>S.orders.filter(o=>o.sid===S.sid),sum=l=>l.reduce((s,o)=>s+o.total,0);
+const MORE=[
+["Pongal","Ghee pongal with vada, sambar and chutney",70,1,"Tiffin","🍚",[["Extra ghee",15]]],
+["Poori Curry","3 puffed pooris, potato curry",85,1,"Tiffin","🫓",[["Extra poori",25]]],
+["Onion Uttapam","Thick dosa topped with onion and chilli",85,1,"Tiffin","🥞",[["Cheese",30]]],
+["Pesarattu Upma","Andhra green gram dosa with upma",95,1,"Tiffin","🥞",[["Extra ghee",15]]],
+["Curd Rice","Cool curd rice, pomegranate, pickle",70,1,"Meals","🍚",[["Extra pickle",5]]],
+["Lemon Rice","Tangy rice with peanuts and curry leaves",80,1,"Meals","🍋",[]],
+["Special Veg Thali","Rice, 3 curries, dal, sambar, rasam, curd, sweet",190,1,"Meals","🍛",[["Extra roti",15]]],
+["Andhra Chicken Meals","Rice, chicken curry, rasam, curd, papad",220,0,"Meals","🍛",[["Extra rice",20]]],
+["Dal Tadka","Yellow dal with ghee and garlic tadka",140,1,"Mains","🥣",[["Jeera rice",50]]],
+["Kadai Paneer","Paneer, capsicum, onion, kadai masala",220,1,"Mains","🧀",[["Butter naan",35]]],
+["Egg Curry","Boiled eggs in spicy onion-tomato gravy",150,0,"Mains","🥚",[["Extra egg",20]]],
+["Gongura Mutton","Andhra mutton cooked with tangy gongura",320,0,"Mains","🍖",[["Extra gravy",30]],"Andhra special"],
+["Butter Naan","Soft tandoor naan brushed with butter",40,1,"Mains","🫓",[]],
+["Chapati (2)","Soft whole wheat chapati",30,1,"Mains","🫓",[]],
+["Mutton Biryani","Slow-cooked dum biryani, raita",320,0,"Biryani","🍚",[["Boiled egg",15]]],
+["Egg Biryani","Masala eggs layered with basmati",190,0,"Biryani","🍚",[["Extra raita",20]]],
+["Chicken 65","Crispy fried chicken, curry leaf, chilli",180,0,"Starters","🍗",[["Extra piece",40]]],
+["Gobi Manchurian","Crisp cauliflower in spicy Indo-Chinese sauce",140,1,"Starters","🥦",[]],
+["Paneer Tikka","Char-grilled marinated paneer",200,1,"Starters","🍢",[]],
+["Prawn Fry","Spicy Andhra prawn fry",280,0,"Starters","🦐",[]],
+["Mirchi Bajji","Stuffed chilli fritters (4)",60,1,"Starters","🌶️",[]],
+["Mango Lassi","Thick chilled mango yoghurt drink",70,1,"Drinks","🥭",[]],
+["Buttermilk","Spiced buttermilk with curry leaf",30,1,"Drinks","🥛",[]],
+["Masala Chai","Strong tea with ginger and cardamom",25,1,"Drinks","☕",[]],
+["Fresh Lime Soda","Sweet, salt or mixed",50,1,"Drinks","🍋",[]],
+["Payasam","Warm vermicelli payasam with cashews",60,1,"Sweets","🍮",[]],
+["Rava Kesari","Saffron semolina sweet with ghee",50,1,"Sweets","🍮",[]],
+["Double Ka Meetha","Hyderabadi bread pudding with rabdi",70,1,"Sweets","🍞",[]],
+["Ice Cream","Vanilla, strawberry or butterscotch",60,1,"Sweets","🍨",[]]];
+MORE.forEach(m=>S.menu.push({id:S.nextMenu++,n:m[0],d:m[1],p:m[2],v:m[3],c:m[4],e:m[5],on:1,a:m[6],o:m[7]}));
+const eff=m=>m.off&&m.off.v>0?(m.off.t==="pct"?Math.round(m.p*(1-Math.min(100,m.off.v)/100)):Math.max(0,m.p-m.off.v)):m.p;
+const offLbl=m=>m.off&&m.off.v>0?(m.off.t==="pct"?m.off.v+"% OFF":"₹"+m.off.v+" OFF"):"";
+const member=p=>p?S.members[p]:null;
+const tier=m=>!m?{n:"Guest",p:0}:m.visits>=S.cfg.goldVisits?{n:"Gold",p:S.cfg.tierG}:m.visits>=1?{n:"Regular",p:S.cfg.tierR}:{n:"New",p:0};
+function calc(sid,un){const T=S.tabs[sid]||{},m=member(T.phone),t=T.tier||{n:"Guest",p:0},sub=sum(un),disc=Math.round(sub*t.p/100);
+ const c=S.cfg,pd=(T.redeem&&m&&m.points>=c.redeemPts&&sub>0)?Math.min(c.redeemVal,sub-disc):0,md=Math.min(+T.mdisc||0,Math.max(0,sub-disc-pd)),tx=sub-disc-pd-md,svc=Math.round(tx*c.svc/100),gst=Math.round((tx+svc)*c.gst/100);
+ return{sub,disc,pdisc:pd,mdisc:md,svc,sr:c.svc,gst,gr:c.gst,total:tx+svc+gst,tn:t.n,tp:t.p}}
+function finalize(sid,method,cb){const T=S.tabs[sid];if(!S.orders.some(o=>o.sid===sid&&!o.paid)){if(cb)cb(null);return}if((S.fin=S.fin||{})[sid])return;S.fin[sid]=1;
+ getId("bill",n=>{const un=S.orders.filter(o=>o.sid===sid&&!o.paid);if(!un.length){delete S.fin[sid];if(cb)cb(null);return}
+ const c=calc(sid,un),m=member(T.phone),agg={};
+ un.forEach(o=>{o.lines.forEach(l=>{const k=l.name+"|"+l.adds.join(",")+"|"+l.price;agg[k]=agg[k]||{name:l.name+(l.adds.length?" ("+l.adds.join(", ")+")":""),qty:0,price:l.price};agg[k].qty+=l.qty});
+  if(o.free){agg.free=agg.free||{name:"Gulab Jamun (free offer)",qty:0,price:0};agg.free.qty++}});
+ const earned=m?Math.floor(c.total/(S.cfg.ptsPer||10)):0,b={no:"BH-"+n,sid,table:T.table,phone:T.phone||"",at:Date.now(),method,orders:un.map(o=>o.id),lines:Object.values(agg),earned,...c};
+ S.bills.push(b);un.forEach(o=>{o.paid=true;o.method=method});
+ if(m){m.points+=earned-(c.pdisc?S.cfg.redeemPts:0);m.spent+=c.total;if(!T.counted){m.visits++;T.counted=true}}
+ T.redeem=false;T.mdisc=0;delete S.fin[sid];if(cb)cb(b)},()=>{delete S.fin[sid]})}
+function setPhone(){const v=$("#ph").value.trim(),T=S.tabs[S.sid];if(!/^\d{10}$/.test(v))return toast("Enter a valid 10-digit mobile number");
+ S.members[v]=S.members[v]||{visits:0,points:0,spent:0};T.phone=v;T.tier=tier(S.members[v]);T.redeem=false;toast("Welcome! Rewards linked to your number");render()}
+function rewardsCard(){const T=S.tabs[S.sid],m=member(T.phone);
+ if(!T.phone)return `<div class="card"><b>⭐ Rewards</b><p class="muted">Enter your mobile number to earn points (1 point per ₹${S.cfg.ptsPer}). Regular customers get ${S.cfg.tierR}% off and Gold members (${S.cfg.goldVisits}+ visits) get ${S.cfg.tierG}% off.</p>
+  <div class="row"><input type="text" id="ph" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" style="flex:1;min-width:170px" aria-label="Mobile number"><button class="btn sm" onclick="setPhone()">Join / Sign in</button></div>
+  <p class="muted">Demo numbers: 9999999999 (Gold), 8888888888 (Regular)</p></div>`;
+ const t=T.tier;return `<div class="card"><div class="row"><b>⭐ ${t.n} member · ${m.points} points</b><button class="btn ghost sm" onclick="S.tabs[S.sid].phone='';S.tabs[S.sid].redeem=false;render()">Change</button></div>
+  <p class="muted">${t.p?"Welcome back! "+t.p+"% off your bill this visit.":"Pay this visit to earn your first points. You’ll get "+S.cfg.tierR+"% off from your next visit."}</p>
+  ${m.points>=S.cfg.redeemPts?`<button class="chip ${T.redeem?"on":""}" onclick="S.tabs[S.sid].redeem=!S.tabs[S.sid].redeem;render()">Use ${S.cfg.redeemPts} points (−₹${S.cfg.redeemVal})</button>`:""}</div>`}
+const f2=n=>"₹"+(Math.round(n*100)/100).toFixed(2);
+function receiptHtml(b){const d=new Date(b.at);
+ return `<div class="rc"><h2>${S.cfg.name}</h2>${S.cfg.addr?`<div class="c">${S.cfg.addr}</div>`:""}${S.cfg.phone?`<div class="c">Ph: ${S.cfg.phone}</div>`:""}${S.cfg.gstin?`<div class="c">GSTIN: ${S.cfg.gstin}</div>`:""}<div class="c">Tax invoice / Bill</div><hr>
+ <div class="r"><span>Bill no</span><span>${b.no}</span></div><div class="r"><span>Date</span><span>${d.toLocaleDateString("en-IN")} ${d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})}</span></div>
+ <div class="r"><span>Table</span><span>${b.table}</span></div>${b.phone?`<div class="r"><span>Mobile</span><span>XXXXXX${b.phone.slice(-4)}</span></div>`:""}<hr>
+ <table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amt</th></tr>${b.lines.map(l=>`<tr><td>${l.name}</td><td>${l.qty}</td><td>${l.price}</td><td>${l.price*l.qty}</td></tr>`).join("")}</table><hr>
+ <div class="r"><span>Subtotal</span><span>${f2(b.sub)}</span></div>
+ ${b.disc?`<div class="r"><span>${b.tn} member ${b.tp}% off</span><span>-${f2(b.disc)}</span></div>`:""}${b.pdisc?`<div class="r"><span>Points redeemed</span><span>-${f2(b.pdisc)}</span></div>`:""}
+ ${b.mdisc?`<div class="r"><span>Manual discount</span><span>-${f2(b.mdisc)}</span></div>`:""}${b.svc?`<div class="r"><span>Service charge ${b.sr}%</span><span>${f2(b.svc)}</span></div>`:""}<div class="r"><span>CGST ${b.gr/2}%</span><span>${f2(b.gst/2)}</span></div><div class="r"><span>SGST ${b.gr/2}%</span><span>${f2(b.gst/2)}</span></div><hr>
+ <div class="r"><b>TOTAL</b><b>${f2(b.total)}</b></div><div class="r"><span>Paid by</span><span>${b.method}</span></div>${b.phone?`<div class="r"><span>Points earned</span><span>${b.earned}</span></div>`:""}<hr>
+ <div class="c">${S.cfg.foot}</div></div>`}
+function billLines(b){const A=s=>String(s).replace(/[^\x20-\x7E]/g,""),W=36,R=n=>"Rs."+(Math.round(n*100)/100).toFixed(2),
+ lr=(l,r)=>A(l).slice(0,W-r.length-1).padEnd(W-r.length)+r,ct=t=>" ".repeat(Math.max(0,Math.floor((W-t.length)/2)))+t,d=new Date(b.at),L=[],ln="-".repeat(W);
+ L.push(ct(A(S.cfg.name).toUpperCase().slice(0,W)),...(S.cfg.addr?[ct(A(S.cfg.addr).slice(0,W))]:[]),...(S.cfg.phone?[ct("Ph: "+A(S.cfg.phone).slice(0,W-4))]:[]),...(S.cfg.gstin?[ct("GSTIN: "+A(S.cfg.gstin).slice(0,W-7))]:[]),ct("Tax invoice / Bill"),ln,lr("Bill no",b.no),lr("Date",d.toLocaleDateString("en-IN")+" "+d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})),lr("Table",String(b.table)));
+ if(b.phone)L.push(lr("Mobile","XXXXXX"+b.phone.slice(-4)));
+ L.push(ln);b.lines.forEach(l=>{L.push(A(l.name).slice(0,W));L.push(lr("  "+l.qty+" x "+l.price,String(l.price*l.qty)))});
+ L.push(ln,lr("Subtotal",R(b.sub)));if(b.disc)L.push(lr(b.tn+" "+b.tp+"% off","-"+R(b.disc)));if(b.pdisc)L.push(lr("Points redeemed","-"+R(b.pdisc)));
+ if(b.mdisc)L.push(lr("Manual discount","-"+R(b.mdisc)));if(b.svc)L.push(lr("Service chg "+b.sr+"%",R(b.svc)));L.push(lr("CGST "+b.gr/2+"%",R(b.gst/2)),lr("SGST "+b.gr/2+"%",R(b.gst/2)),ln,lr("TOTAL",R(b.total)),lr("Paid by",b.method));if(b.phone)L.push(lr("Points earned",String(b.earned)));
+ L.push(ln,ct(A(S.cfg.foot).slice(0,W)));return L}
+function pdfStr(lines){const W=226,lh=11,H=Math.max(200,lines.length*lh+40);
+ let c="BT /F1 9 Tf "+lh+" TL 16 "+(H-24)+" Td\n";lines.forEach(l=>{c+="("+l.replace(/[\\()]/g,"\\$&")+") Tj T*\n"});c+="ET";
+ const o=["<</Type/Catalog/Pages 2 0 R>>","<</Type/Pages/Kids[3 0 R]/Count 1>>","<</Type/Page/Parent 2 0 R/MediaBox[0 0 "+W+" "+H+"]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>","<</Length "+c.length+">>\nstream\n"+c+"\nendstream","<</Type/Font/Subtype/Type1/BaseFont/Courier>>"];
+ let p="%PDF-1.4\n";const off=[];o.forEach((x,i)=>{off.push(p.length);p+=(i+1)+" 0 obj\n"+x+"\nendobj\n"});
+ const xr=p.length;return p+"xref\n0 6\n0000000000 65535 f \n"+off.map(n=>String(n).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n"+xr+"\n%%EOF"}
+const billBlob=b=>new Blob([pdfStr(billLines(b))],{type:"application/pdf"});
+function saveBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},1500)}
+function printBill(no){const b=S.bills.find(x=>x.no===no);if(!b)return;S.pvNo=no;
+ let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[new File(["x"],"a.pdf",{type:"application/pdf"})]}))}catch(e){}
+ $("#pv").innerHTML=`<div class="pvbar"><button class="btn alt" onclick="doPrint()">🖨️ Print</button><button class="btn" onclick="dlBill()">⬇️ Download PDF</button>${can?`<button class="btn" onclick="shareBill()">📤 Share</button>`:""}<button class="btn ghost" style="background:#fff" onclick="closePv()">Close</button></div>${receiptHtml(b)}
+ <p class="pvbar" style="color:#fff;font-size:13px;text-align:center">If printing doesn’t open on this device, tap Download PDF, then open the file to print or share it.</p>`;
+ $("#pv").hidden=false;$("#pv").scrollTop=0}
+function closePv(){$("#pv").hidden=true}
+function doPrint(){try{window.print()}catch(e){toast("Printing isn’t available here. Use Download PDF instead.")}}
+function dlBill(){const b=S.bills.find(x=>x.no===S.pvNo);if(!b)return;saveBlob(billBlob(b),"Bill-"+b.no+".pdf");toast("Downloading "+b.no+".pdf")}
+function shareBill(){const b=S.bills.find(x=>x.no===S.pvNo);if(!b)return;navigator.share({files:[new File([billBlob(b)],"Bill-"+b.no+".pdf",{type:"application/pdf"})],title:"Bill "+b.no}).catch(()=>{})}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePv()});
+const cur=()=>S.orders.find(o=>o.id===S.oid),tot=l=>l.reduce((s,x)=>s+x.price*x.qty,0);
+const wname=id=>(S.staff.find(s=>s.id===id)||{}).name||"–";
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",3800)}
+function view(r){if(r==="home"){S.welcome=true;S.role="cust"}else S.role=r;render()}
+function enter(r){S.welcome=false;S.role=r;render()}
+function render(){clearInterval(S.timer);save();
+ if(S.welcome)return welcome();
+ const R=[["home","🏠 Home"],["cust","Customer"],["chef","Chef"],["waiter","Waiter"],["cashier","Cashier"],["admin","Admin"]];
+ $("#nav").innerHTML=R.map(([k,l])=>`<button class="${S.role===k&&k!=="home"?"on":""}" onclick="view('${k}')">${l}</button>`).join("");
+ if(S.role==="cust")return cust();
+ if(!S.sess[S.role])return login(S.role);
+ ({chef,waiter,cashier,admin})[S.role]();
+}
+function rerender(){if(S.role==="cust"&&S.game==="tap")return;render()}
+
+/* ---------- Welcome ---------- */
+function welcome(){$("#nav").innerHTML="";clearInterval(S.timer);
+ const F=["🍛","🥞","🍚","🍗","🫓","🥘","🍘","🌶️","🍮","☕","🥭","🧅","🍋","🥥"];
+ const fl=F.concat(F).map((e,i)=>`<span class="fl" aria-hidden="true" style="left:${(i*37)%96}%;font-size:${24+(i*13)%30}px;animation-duration:${9+(i*7)%8}s;animation-delay:${-(i*5)%12}s">${e}</span>`).join("");
+ $("#app").innerHTML=`<section class="wel" aria-label="Welcome">${fl}<div class="in">
+  <div class="bowl" aria-hidden="true"><span class="steam" style="left:18px"></span><span class="steam" style="left:34px;animation-delay:.7s"></span><span class="steam" style="left:50px;animation-delay:1.4s"></span>🍲</div>
+  <div class="sub">Welcome to</div><h1>Kurukunda’s Bhojanam</h1>
+  <p class="t">Fresh, hot and made with love. Scan your table’s QR code, order from your phone and relax. No app, no waiting in line.</p>
+  <div class="acts"><button class="btn alt" onclick="enter('cust')">🍽️ Start ordering</button>
+  <p class="muted" style="color:rgba(255,255,255,.7);margin:18px 0 6px">Restaurant staff</p>
+  <div class="chips">${[["chef","Chef"],["waiter","Waiter"],["cashier","Cashier"],["admin","Admin"]].map(([k,l])=>`<button class="chip" onclick="enter('${k}')">${l} login</button>`).join("")}</div></div>
+ </div></section>`;
+}
+
+/* ---------- Staff login ---------- */
+function login(r){
+ const hint=S.staff.filter(s=>s.role===r).map(s=>`${s.user} / ${s.pin}`).join(" · ");
+ $("#app").innerHTML=`<div class="card"><h2>${r[0].toUpperCase()+r.slice(1)} portal</h2><p class="muted">Private. Staff login only.</p>
+ <label for="u">Username</label><input type="text" id="u" autocomplete="off"><label for="p">PIN</label><input type="password" id="p">
+ <p class="muted">Demo login: ${hint}</p><button class="btn" onclick="doLogin('${r}')">Log in</button></div>`;
+}
+function doLogin(r){const u=$("#u").value.trim().toLowerCase(),p=$("#p").value;
+ const s=S.staff.find(x=>x.role===r&&x.user===u&&x.pin===p);
+ if(!s)return toast("Wrong username or PIN. Check the demo login below the form.");
+ S.sess[r]=s.id;if(r==="waiter"){s.on=true;assign()}toast("Welcome, "+s.name);render()}
+function logout(r){const s=S.staff.find(x=>x.id===S.sess[r]);if(r==="waiter"&&s)s.on=false;delete S.sess[r];render()}
+const hdr=(t,r)=>`<div class="row"><h2>${t}</h2><button class="btn ghost sm" onclick="logout('${r}')">Log out ${wname(S.sess[r])}</button></div>`;
+
+/* ---------- Customer ---------- */
+function cust(){let h="";
+ if(S.step==="scan"){
+  h=`<div class="card"><h2>Staff portals</h2><p class="muted">Customers never see these. Open them from the tabs above.</p>
+  ${[["🧑‍🍳","Chef portal","Orders and preparation queue",1],["🛎️","Waiter portal","Availability and deliveries",1],["👛","Cashier portal","Bills and payments",1],["🛡️","Admin portal","Staff, menu, tables, reports",1]].map(p=>`<div class="portal" style="cursor:default"><span class="ic">${p[0]}</span><div style="flex:1"><b>${p[1]}</b><span class="muted">${p[2]}</span></div><span class="priv">Private</span></div>`).join("")}</div>
+  <div class="card" style="text-align:center"><div class="row"><h2>Customer portal</h2><span class="pub">Public</span></div>
+  <p class="muted">Scan the QR code on your table. It opens this menu in your browser. No app, no login.</p>
+  <p><b>Demo:</b> choose the table you’re sitting at</p>
+  <div class="tables">${Array.from({length:S.tables},(_,i)=>`<button onclick="scan(${i+1})">Table ${i+1}</button>`).join("")}</div></div>`;
+ }else if(S.step==="menu"){
+  const M=S.menu.filter(m=>m.on),cats=["All",...new Set(M.map(m=>m.c))];
+  const it=M.filter(m=>(S.veg==="all"||(S.veg==="veg")===!!m.v)&&(S.cat==="All"||m.c===S.cat)&&(!S.q||(m.n+" "+m.d).toLowerCase().includes(S.q)));
+  h=`<div class="row"><h2>Table ${S.table} menu</h2>${mine().length?`<button class="btn alt sm" onclick="S.flash=null;S.step='track';render()">My orders &amp; bill (${mine().length})</button>`:""}</div>
+  ${S.flash?`<div class="banner">${S.flash}</div>`:""}
+  ${mine().some(o=>o.status!=="Delivered")?gameHtml():""}
+  ${rewardsCard()}
+  ${S.cfg.freeAt>0?`<p class="muted">🎁 Free Gulab Jamun on orders of ${inr(S.cfg.freeAt)} or more</p>`:""}
+  <input type="text" placeholder="Search dishes (biryani, dosa, chicken…)" value="${S.q}" aria-label="Search dishes" onchange="S.q=this.value.trim().toLowerCase();render()">
+  <div class="chips">${[["all","All"],["veg","Veg"],["nv","Non-veg"]].map(([k,l])=>`<button class="chip ${S.veg===k?"on":""}" onclick="S.veg='${k}';render()">${l}</button>`).join("")}</div>
+  <div class="chips">${cats.map(c=>`<button class="chip ${S.cat===c?"on":""}" onclick="S.cat='${c}';render()">${c}</button>`).join("")}</div>
+  ${it.map(m=>{const sel=S.sel[m.id]||[];return `<div class="card dish"><div class="pic" aria-hidden="true">${m.e}</div><div>
+   <div><span class="dot ${m.v?"":"nv"}"></span><b>${m.n}</b>${m.o?`<span class="tag">${m.o}</span>`:""}${offLbl(m)?`<span class="tag" style="background:var(--chilli);color:#fff">${offLbl(m)}</span>`:""}</div><div class="muted">${m.d}</div>
+   ${m.a.length?`<div class="chips">${m.a.map((a,i)=>`<button class="chip ${sel.includes(i)?"on":""}" onclick="tog(${m.id},${i})">+ ${a[0]} ${inr(a[1])}</button>`).join("")}</div>`:""}
+   <div class="row"><span class="price">${eff(m)<m.p?`<s class="muted">${inr(m.p)}</s> `:""}${inr(eff(m)+sel.reduce((s,i)=>s+m.a[i][1],0))}</span><button class="btn" onclick="add(${m.id})">Add</button></div></div></div>`}).join("")||`<p class="muted">No dishes match. Choose “All”.</p>`}
+  ${S.cart.length?`<div class="cartbar"><span>${S.cart.reduce((s,x)=>s+x.qty,0)} items · ${inr(tot(S.cart))}</span><button class="btn alt" onclick="S.step='cart';render()">Review order</button></div>`:""}`;
+ }else if(S.step==="cart"){
+  const t=tot(S.cart);
+  h=`<h2>Your order</h2>${S.cart.map((l,i)=>`<div class="card row"><div><b>${l.name}</b><div class="muted">${l.adds.join(", ")||"No add-ons"}</div></div>
+  <div class="row"><button class="chip" aria-label="Remove one" onclick="qty(${i},-1)">−</button><b>${l.qty}</b><button class="chip" aria-label="Add one" onclick="qty(${i},1)">+</button><span class="price">${inr(l.price*l.qty)}</span></div></div>`).join("")||`<p class="muted">Your order is empty.</p>`}
+  <div class="card"><div class="row"><b>Total</b><b>${inr(t)}</b></div>${S.cfg.freeAt>0?(t>=S.cfg.freeAt?`<p class="price">🎁 Free Gulab Jamun added</p>`:`<p class="muted">Add ${inr(S.cfg.freeAt-t)} more for a free Gulab Jamun.</p>`):""}</div>
+  <div class="row"><button class="btn ghost" onclick="S.step='menu';render()">Back to menu</button><button class="btn alt" ${S.cart.length?"":"disabled"} onclick="place()">Place order</button></div>`;
+ }else{
+  const L=mine(),T=S.tabs[S.sid],un=L.filter(o=>!o.paid),due=sum(un),allDone=L.length>0&&L.every(o=>o.status==="Delivered"),atCash=un.some(o=>o.method==="Cashier");
+  h=`<div class="row"><h2>Table ${S.table} · My orders</h2><button class="btn alt sm" onclick="S.step='menu';render()">+ Order more dishes</button></div>`;
+  L.forEach(o=>{if(o.status==="Ready")h+=`<div class="banner">🔔 Order #${o.id} is ready. ${o.waiter?wname(o.waiter)+" will bring it to your table.":"We’re finding a waiter for your table."}</div>`;
+   if(o.status==="PickedUp")h+=`<div class="banner">🚶 ${wname(o.waiter)} is bringing order #${o.id} now.</div>`});
+  h+=L.slice().reverse().map(o=>{const i=ST.indexOf(o.status);return `<div class="card"><div class="row"><h3>Order #${o.id}</h3><span class="st s-${o.status}">${lb(o.status)}</span></div>
+  <div class="tl">${ST.map((x,k)=>`<div class="${k<i?"done":k===i?"now":""}">${lb(x)}</div>`).join("")}</div>
+  ${o.lines.map(l=>`<div class="row muted"><span>${l.qty}× ${l.name}${l.adds.length?" ("+l.adds.join(", ")+")":""}</span><span>${inr(l.price*l.qty)}</span></div>`).join("")}
+  ${o.free?`<div class="row muted"><span>1× Gulab Jamun (free offer)</span><span>₹0</span></div>`:""}</div>`}).join("");
+  if(!allDone)h+=gameHtml();
+  const c=calc(S.sid,un),mb=S.bills.filter(b=>b.sid===S.sid);
+  h+=`<div class="card"><h3>Your bill</h3><p class="muted">Keep ordering as long as you like. Pay once when you’re done.</p>
+  ${L.map(o=>`<div class="row"><span>Order #${o.id}</span><span>${inr(o.total)}${o.paid?" ✓":""}</span></div>`).join("")}
+  ${un.length?`<hr style="border:0;border-top:1px solid var(--line)"><div class="row muted"><span>Subtotal (unpaid)</span><span>${inr(c.sub)}</span></div>
+  ${c.disc?`<div class="row price"><span>${c.tn} member ${c.tp}% off</span><span>−${inr(c.disc)}</span></div>`:""}${c.pdisc?`<div class="row price"><span>${S.cfg.redeemPts} points redeemed</span><span>−${inr(c.pdisc)}</span></div>`:""}
+  ${c.mdisc?`<div class="row price"><span>Manual discount</span><span>−${inr(c.mdisc)}</span></div>`:""}${c.svc?`<div class="row muted"><span>Service charge ${c.sr}%</span><span>${inr(c.svc)}</span></div>`:""}<div class="row muted"><span>GST ${c.gr}%</span><span>${inr(c.gst)}</span></div><div class="row"><b>To pay</b><b>${inr(c.total)}</b></div>
+  ${T.phone?"":`<p class="muted">Add your mobile number on the menu page to get member discounts and earn points.</p>`}`:""}
+  ${due&&!atCash?`<div class="chips"><button class="btn sm" onclick="pay('UPI')">Pay by UPI</button><button class="btn sm" onclick="pay('Card')">Pay by card</button><button class="btn sm ghost" onclick="pay('Cashier')">Pay at cashier</button></div><p class="muted">Demo only. No real payment is made.</p>`:""}
+  ${atCash?`<p class="price">Please pay ${inr(c.total)} at the cashier counter. You can still order more.</p>`:""}
+  ${!due&&L.length?`<p class="price">Paid. Thank you!</p>`:""}
+  ${mb.map(b=>`<div class="row" style="margin-top:6px"><span class="muted">Bill ${b.no} · ${inr(b.total)}</span><button class="btn sm ghost" onclick="printBill('${b.no}')">🖨️ Print bill</button></div>`).join("")}</div>`;
+  if(allDone)h+=`<div class="card" style="text-align:center"><h3>How was your meal?</h3><div class="stars">${[1,2,3,4,5].map(n=>`<button aria-label="${n} stars" onclick="rate(${n})">${T.rating>=n?"★":"☆"}</button>`).join("")}</div>
+  <input type="text" placeholder="Short review (optional)" value="${T.review||""}" onchange="S.tabs[S.sid].review=this.value">${T.rating?`<p class="price">Thanks for rating us ${T.rating}/5!</p>`:""}
+  <button class="btn ghost" style="margin-top:10px" ${due?"disabled":""} onclick="reset()">${due?"Pay the bill to finish":"Finish and leave table"}</button></div>`;
+ }
+ $("#app").innerHTML=h;if(S.game==="tap"&&$("#gr"))tapLoop();
+}
+const newSid=()=>Date.now()*1000+Math.floor(Math.random()*1000);
+function getId(kind,ok,fail){if(!cloud)return ok(kind==="order"?S.nextId++:1001+S.bills.length);
+ cloudCounter(kind,0,1).then(n=>ok((kind==="order"?100:1000)+n)).catch(()=>{toast("No internet. Saved on this device and will upload when you’re back online.");ok(900000+Date.now()%100000)})}
+function scan(t){S.sid=newSid();S.tabs[S.sid]={table:t,rating:0,review:""};S.table=t;S.step="menu";render()}
+function tog(id,i){const a=S.sel[id]||(S.sel[id]=[]),k=a.indexOf(i);k<0?a.push(i):a.splice(k,1);render()}
+function add(id){const m=S.menu.find(x=>x.id===id),a=(S.sel[id]||[]).slice().sort(),key=id+":"+a.join(","),f=S.cart.find(l=>l.key===key);
+ if(f)f.qty++;else S.cart.push({key,name:m.n,qty:1,adds:a.map(i=>m.a[i][0]),price:eff(m)+a.reduce((s,i)=>s+m.a[i][1],0)});
+ S.sel[id]=[];S.flash=null;toast(m.n+" added");render()}
+function qty(i,d){S.cart[i].qty+=d;if(S.cart[i].qty<1)S.cart.splice(i,1);render()}
+function place(){if(S.placing)return;S.placing=1;const t=tot(S.cart);
+ getId("order",id=>{S.placing=0;const o={id,table:S.table,lines:S.cart.map(l=>({...l})),total:t,free:S.cfg.freeAt>0&&t>=S.cfg.freeAt,sid:S.sid,status:"Placed",waiter:null,paid:false,method:null,rating:0,review:"",at:Date.now()};
+ S.orders.push(o);S.oid=o.id;S.cart=[];S.step="menu";S.flash="Order #"+o.id+" is with the chef. Want something more? Add another dish any time. No need to scan again, and you pay once at the end.";toast("Order sent to the chef");render()},()=>{S.placing=0})}
+function pay(m){const un=mine().filter(o=>!o.paid);if(m==="Cashier"){un.forEach(o=>o.method="Cashier");toast("Please pay at the cashier counter");render()}else finalize(S.sid,m,b=>{if(b)toast("Payment received. Bill "+b.no+(b.earned?" · +"+b.earned+" points":""));render()})}
+function rate(n){S.tabs[S.sid].rating=n;render()}
+function reset(){S.step="scan";S.table=null;S.sid=null;S.oid=null;S.game=null;S.flash=null;render()}
+
+/* ---------- Waiting games ---------- */
+function gameHtml(){
+ if(!S.game)return `<div class="card"><h3>Waiting for your food?</h3><div class="chips"><button class="btn" onclick="startGame('quiz')">Food quiz</button><button class="btn" onclick="startGame('tap')">Catch the dosa</button></div></div>`;
+ if(S.game==="quiz"){if(S.qi>=QUIZ.length)return `<div class="card game"><h3>Quiz done: ${S.score}/${QUIZ.length}</h3><button class="btn" onclick="S.game=null;render()">Back</button></div>`;
+  const q=QUIZ[S.qi];return `<div class="card"><h3>Q${S.qi+1}. ${q[0]}</h3><div class="chips">${q[1].map((x,i)=>`<button class="btn ghost" onclick="ans(${i})">${x}</button>`).join("")}</div></div>`}
+ return `<div class="card game"><h3>Score <span id="sc">${S.tap}</span> · <span id="tm">${S.tl}</span>s</h3><div class="grid" id="gr">${Array.from({length:9},(_,i)=>`<button data-i="${i}" aria-label="cell ${i+1}"></button>`).join("")}</div><button class="btn ghost" onclick="stopGame()">Stop</button></div>`;
+}
+function startGame(g){S.game=g;S.qi=0;S.score=0;S.tap=0;S.tl=15;render()}
+function ans(i){if(i===QUIZ[S.qi][2]){S.score++;toast("Correct!")}else toast("Not quite");S.qi++;render()}
+function stopGame(){clearInterval(S.timer);S.game=null;render()}
+function tapLoop(){let pos=-1;const g=$("#gr");
+ const show=()=>{g.querySelectorAll("button").forEach(b=>b.textContent="");pos=Math.floor(Math.random()*9);g.children[pos].textContent="🥞"};
+ g.onclick=e=>{const b=e.target.closest("button");if(b&&+b.dataset.i===pos){S.tap++;$("#sc").textContent=S.tap;show()}};show();
+ S.timer=setInterval(()=>{S.tl--;const t=$("#tm");if(t)t.textContent=S.tl;if(S.tl<=0){clearInterval(S.timer);toast("Time up! You caught "+S.tap+" dosas");S.game=null;render()}else if(S.tl%2===0)show()},1000)}
+
+/* ---------- Waiter assignment ---------- */
+const busy=id=>S.orders.filter(o=>o.waiter===id&&o.status!=="Delivered").length;
+function assign(){S.orders.filter(o=>o.status==="Ready"&&!o.waiter).forEach(o=>{
+ const ok=S.staff.filter(s=>s.role==="waiter"&&s.on&&s.free);
+ const own=ok.filter(s=>s.tables.includes(o.table)),pool=own.length?own:ok;
+ if(!pool.length)return;pool.sort((a,b)=>busy(a.id)-busy(b.id));o.waiter=pool[0].id;
+ toast("Order #"+o.id+" assigned to "+pool[0].name)})}
+function setStatus(id,st){const o=S.orders.find(x=>x.id===id);o.status=st;
+ if(st==="Ready"){assign();toast("Order #"+id+" ready. Sent to waiter queue.")}
+ if(st==="PickedUp")toast("Order #"+id+" picked up by "+wname(o.waiter));
+ if(st==="Delivered")toast("Order #"+id+" delivered to Table "+o.table);
+ rerender()}
+
+/* ---------- Chef ---------- */
+function chef(){const nx={Placed:["Accepted","Accept order"],Accepted:["Preparing","Start preparing"],Preparing:["Ready","Mark as Ready"]};
+ const q=S.orders.filter(o=>nx[o.status]),done=S.orders.filter(o=>!nx[o.status]).slice(-4).reverse();
+ $("#app").innerHTML=hdr("Chef portal","chef")+`<p class="muted">Incoming orders, table numbers, items and preparation status.</p>`+
+ (q.length?q.map(o=>`<div class="card"><div class="row"><h3>#${o.id} · Table ${o.table}</h3><span class="st s-${o.status}">${lb(o.status)}</span></div>
+ ${o.lines.map(l=>`<div><b>${l.qty}×</b> ${l.name} <span class="muted">${l.adds.join(", ")}</span></div>`).join("")}${o.free?`<div><b>1×</b> Gulab Jamun <span class="muted">(free offer)</span></div>`:""}
+ <button class="btn" style="margin-top:10px" onclick="setStatus(${o.id},'${nx[o.status][0]}')">${nx[o.status][1]}</button></div>`).join(""):`<div class="card muted">No orders in the queue.</div>`)+
+ (done.length?`<h3>Sent out</h3>`+done.map(o=>`<div class="card row muted"><span>#${o.id} · Table ${o.table}</span><span class="st s-${o.status}">${lb(o.status)}</span></div>`).join(""):"");
+}
+
+/* ---------- Waiter ---------- */
+function waiter(){const u=S.staff.find(s=>s.id===S.sess.waiter),mine=S.orders.filter(o=>o.waiter===u.id&&o.status!=="Delivered");
+ const wait=S.orders.filter(o=>o.status==="Ready"&&!o.waiter);
+ $("#app").innerHTML=hdr("Waiter portal","waiter")+`<div class="card row"><div><b>${u.name}</b><div class="muted">Assigned tables: ${u.tables.join(", ")||"none"}</div></div>
+ <button class="btn ${u.free?"":"ghost"}" onclick="toggleFree(${u.id})">${u.free?"Available ✓ (tap to go on break)":"On break (tap to be available)"}</button></div>
+ <h3>Delivery queue</h3>`+
+ (mine.length?mine.map(o=>`<div class="card"><div class="row"><h3>Table ${o.table} · #${o.id}</h3><span class="st s-${o.status}">${lb(o.status)}</span></div>
+ ${o.lines.map(l=>`<div><b>${l.qty}×</b> ${l.name}</div>`).join("")}
+ ${o.status==="Ready"?`<button class="btn" style="margin-top:10px" onclick="setStatus(${o.id},'PickedUp')">Picked up</button>`:`<button class="btn alt" style="margin-top:10px" onclick="setStatus(${o.id},'Delivered')">Delivered</button>`}</div>`).join(""):`<div class="card muted">Nothing to deliver. New orders are assigned automatically when the chef marks them ready.</div>`)+
+ (wait.length?`<p class="muted">${wait.length} ready order(s) waiting for an available waiter.</p>`:"");
+}
+function toggleFree(id){const s=S.staff.find(x=>x.id===id);s.free=!s.free;assign();render()}
+
+/* ---------- Cashier ---------- */
+function cashier(){const coll=S.bills.reduce((x,b)=>x+b.total,0),ids=[...new Set(S.orders.map(o=>o.sid))].reverse();
+ const dueAll=ids.reduce((x,id)=>x+calc(id,S.orders.filter(o=>o.sid===id&&!o.paid)).total,0);
+ $("#app").innerHTML=hdr("Cashier portal","cashier")+`<div class="grid2"><div class="card"><div class="muted">Collected</div><h3>${inr(coll)}</h3></div><div class="card"><div class="muted">Pending</div><h3>${inr(dueAll)}</h3></div></div><h3>Table bills</h3>`+
+ (ids.length?ids.map(id=>{const L=S.orders.filter(o=>o.sid===id),T=S.tabs[id],un=L.filter(o=>!o.paid),c=calc(id,un);
+  return `<div class="card"><div class="row"><b>Table ${T.table} · ${inr(sum(L))} ordered</b><span class="muted">${L.length} order(s)${T.phone?" · "+T.tier.n+" member":""}</span></div>
+  ${L.map(o=>`<div class="row muted"><span>#${o.id} · ${inr(o.total)}${o.paid?" ✓":""}</span><span class="st s-${o.status}">${lb(o.status)}</span></div>`).join("")}
+  ${un.length?`<div class="muted" style="margin-top:6px">Subtotal ${inr(c.sub)}${c.disc?" · "+c.tn+" −"+inr(c.disc):""}${c.pdisc?" · points −"+inr(c.pdisc):""}${c.mdisc?" · manual −"+inr(c.mdisc):""}${c.svc?" · service "+inr(c.svc):""} · GST ${c.gr}% ${inr(c.gst)}</div><div class="row" style="margin-top:6px"><label class="muted" for="md${id}" style="margin:0">Manual discount (₹)</label><input type="number" id="md${id}" min="0" style="width:90px" value="${T.mdisc||0}" onchange="setMd(${id},this.value)"></div>`:""}
+  <div class="row" style="margin-top:8px"><span class="${un.length?"":"price"}">${un.length?(un.some(o=>o.method==="Cashier")?"Customer will pay "+inr(c.total)+" here":inr(c.total)+" to collect"):"All paid ✓"}</span>
+  ${un.length?`<span class="chips"><button class="btn sm" onclick="cashPaid(${id},'Cash')">Cash</button><button class="btn sm" onclick="cashPaid(${id},'UPI')">UPI</button><button class="btn sm" onclick="cashPaid(${id},'Card')">Card</button></span>`:""}</div>
+  ${T.rating?`<div class="muted">${"★".repeat(T.rating)} ${T.review||""}</div>`:""}</div>`}).join(""):`<div class="card muted">No bills yet.</div>`)+
+ `<h3>Bill history</h3>`+(S.bills.length?S.bills.slice().reverse().map(b=>`<div class="card row"><span><b>${b.no}</b> · Table ${b.table} · ${inr(b.total)} · ${b.method}</span><button class="btn sm ghost" onclick="printBill('${b.no}')">🖨️ Print</button></div>`).join(""):`<div class="card muted">Paid bills appear here, ready to print.</div>`);
+}
+function cashPaid(id,m){finalize(id,m,b=>{if(b)toast("Bill "+b.no+" paid by "+m);render()})}
+
+/* ---------- Admin ---------- */
+function admin(){const T=["Staff","Menu","Offers","Tables","Waiters","Bills","Reports","Settings","Manual"];let b="";
+ if(S.atab==="Staff")b=S.staff.map(s=>`<div class="card row"><span><b>${s.name}</b> <span class="muted">${s.role} · ${s.user}</span></span>${s.role==="admin"?"":`<button class="btn ghost sm" onclick="delStaff(${s.id})">Remove</button>`}</div>`).join("")+
+  `<div class="card"><h3>Add staff</h3><label for="sn">Name</label><input type="text" id="sn"><label for="sr">Role</label><select id="sr"><option>chef</option><option>waiter</option><option>cashier</option></select>
+  <label for="su">Username</label><input type="text" id="su"><label for="sp">PIN</label><input type="text" id="sp" maxlength="4"><br><br><button class="btn" onclick="addStaff()">Create account</button></div>`;
+ if(S.atab==="Menu")b=S.menu.map(m=>`<div class="card row"><span>${m.e} <b>${m.n}</b> <span class="muted">${m.c}</span></span><span class="row"><input type="number" style="width:84px" value="${m.p}" aria-label="Price of ${m.n}" onchange="S.menu.find(x=>x.id==${m.id}).p=+this.value"><button class="btn sm ${m.on?"":"ghost"}" onclick="S.menu.find(x=>x.id==${m.id}).on^=1;render()">${m.on?"Available":"Hidden"}</button></span></div>`).join("")+
+  `<div class="card"><h3>Add dish</h3><label for="mn">Name</label><input type="text" id="mn"><label for="mp">Price (₹)</label><input type="number" id="mp"><label for="mc">Category</label><input type="text" id="mc" value="Mains"><label for="mv">Type</label><select id="mv"><option value="1">Veg</option><option value="0">Non-veg</option></select><br><br><button class="btn" onclick="addDish()">Add to menu</button></div>`;
+ if(S.atab==="Tables"){const W=S.staff.filter(s=>s.role==="waiter");b=`<div class="card row"><b>${S.tables} tables</b><span><button class="btn sm ghost" onclick="S.tables=Math.max(1,S.tables-1);fixT();render()">− Remove</button> <button class="btn sm" onclick="S.tables++;render()">+ Add table</button></span></div>`+
+  Array.from({length:S.tables},(_,i)=>{const t=i+1,w=W.find(x=>x.tables.includes(t));return `<div class="card row"><b>Table ${t}</b><select style="width:180px" aria-label="Waiter for table ${t}" onchange="setWaiter(${t},this.value)"><option value="0">Any waiter</option>${W.map(x=>`<option value="${x.id}" ${w&&w.id===x.id?"selected":""}>${x.name}</option>`).join("")}</select></div>`}).join("")}
+ if(S.atab==="Waiters")b=S.staff.filter(s=>s.role==="waiter").map(s=>`<div class="card"><div class="row"><b>${s.name}</b><span class="muted">Tables: ${s.tables.join(", ")||"none"} · ${busy(s.id)} active</span></div>
+  <div class="chips"><button class="btn sm ${s.on?"":"ghost"}" onclick="adm(${s.id},'on')">${s.on?"Logged in":"Logged out"}</button><button class="btn sm ${s.free?"":"ghost"}" onclick="adm(${s.id},'free')">${s.free?"Available":"On break"}</button></div></div>`).join("")+`<p class="muted">Tip: switch a waiter on here to test automatic assignment without logging in.</p>`;
+ if(S.atab==="Reports"){const sales=S.bills.reduce((s,b)=>s+b.total,0),r=Object.values(S.tabs).filter(t=>t.rating),by={},cnt={};
+  S.bills.forEach(b=>by[b.method]=(by[b.method]||0)+b.total);S.orders.forEach(o=>{o.lines.forEach(l=>cnt[l.name]=(cnt[l.name]||0)+l.qty)});
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  b=`<div class="grid2"><div class="card"><div class="muted">Paid sales</div><h3>${inr(sales)}</h3></div><div class="card"><div class="muted">Orders</div><h3>${S.orders.length}</h3></div><div class="card"><div class="muted">Loyalty discounts</div><h3>${inr(S.bills.reduce((s,b)=>s+b.disc+b.pdisc,0))}</h3></div><div class="card"><div class="muted">GST collected</div><h3>${inr(S.bills.reduce((s,b)=>s+b.gst,0))}</h3></div><div class="card"><div class="muted">Members</div><h3>${Object.keys(S.members).length}</h3></div><div class="card"><div class="muted">Avg rating</div><h3>${r.length?(r.reduce((s,t)=>s+t.rating,0)/r.length).toFixed(1):"–"}</h3></div></div>
+  <div class="card"><h3>By payment method</h3>${Object.entries(by).map(([k,v])=>`<div class="row"><span>${k}</span><b>${inr(v)}</b></div>`).join("")||`<span class="muted">No payments yet.</span>`}</div>
+  <div class="card"><h3>Top dishes</h3>${top.map(([k,v])=>`<div class="row"><span>${k}</span><b>${v}</b></div>`).join("")||`<span class="muted">No orders yet.</span>`}</div>`}
+
+ if(S.atab==="Offers")b=`<div class="card"><h3>Offers on dishes</h3><p class="muted">Give any dish a % or ₹ discount. Customers see the old price crossed out and an offer tag. Offers apply to the dish price, not add-ons, and to items added after you save.</p><button class="btn ghost sm" onclick="S.menu.forEach(m=>m.off=null);render()">Clear all offers</button></div>`+
+  S.menu.map(m=>{const o=m.off||{t:"pct",v:0};return `<div class="card row"><span>${m.e} <b>${m.n}</b> <span class="muted">${inr(m.p)}${o.v>0?" → "+inr(eff(m)):""}</span></span>
+  <span class="row"><select aria-label="Offer type for ${m.n}" style="width:92px" onchange="setOff(${m.id},'t',this.value)"><option value="pct" ${o.t==="pct"?"selected":""}>% off</option><option value="amt" ${o.t==="amt"?"selected":""}>₹ off</option></select>
+  <input type="number" min="0" style="width:80px" aria-label="Offer value for ${m.n}" value="${o.v}" onchange="setOff(${m.id},'v',this.value)"></span></div>`}).join("");
+ if(S.atab==="Settings"){const c=S.cfg,q=v=>String(v).replace(/"/g,"&quot;"),
+  N=(l,k,mn,mx,st)=>`<label for="cf-${k}">${l}</label><input type="number" id="cf-${k}" min="${mn}" max="${mx}" step="${st}" value="${c[k]}" onchange="setCfg('${k}',this.value,${mn},${mx})">`,
+  X=(l,k)=>`<label for="cf-${k}">${l}</label><input type="text" id="cf-${k}" value="${q(c[k])}" onchange="S.cfg.${k}=this.value">`;
+  b=`<div class="card"><h3>GST</h3><div class="row"><button class="btn ghost" aria-label="Decrease GST" onclick="gstStep(-0.5)">−</button><h2>${c.gst}%</h2><button class="btn" aria-label="Increase GST" onclick="gstStep(0.5)">+</button></div>
+  <div class="chips" style="justify-content:center">${[0,5,12,18,28].map(g=>`<button class="chip ${c.gst===g?"on":""}" onclick="S.cfg.gst=${g};render()">${g}%</button>`).join("")}</div>
+  ${N("Exact GST rate (%)","gst",0,28,0.1)}<p class="muted">Shown on bills as equal CGST and SGST. Applies to new bills and tables that haven’t paid yet. Bills already generated keep their rate.</p>${N("Service charge (%)","svc",0,20,0.5)}</div>
+  <div class="card"><h3>Loyalty</h3>${N("Regular member discount (%)","tierR",0,50,1)}${N("Gold member discount (%)","tierG",0,50,1)}${N("Visits needed for Gold","goldVisits",1,50,1)}${N("Spend (₹) for 1 point","ptsPer",1,1000,1)}${N("Points needed to redeem","redeemPts",1,10000,1)}${N("Redeem value (₹)","redeemVal",0,10000,1)}</div>
+  <div class="card"><h3>Bill offer</h3>${N("Free Gulab Jamun for orders of (₹). Set 0 to switch off","freeAt",0,100000,50)}</div>
+  <div class="card"><h3>Bill header and footer</h3>${X("Restaurant name","name")}${X("Address","addr")}${X("Phone","phone")}${X("GSTIN","gstin")}${X("Footer message","foot")}</div>
+  ${cloudCard()}
+  <div class="card"><h3>Data</h3><p class="muted">Everything (settings, orders, bills, members) is saved in this browser automatically and survives a refresh. It stays on this device, so download a backup to keep a copy or move it elsewhere.</p>
+  <div class="chips"><button class="btn sm" onclick="backup()">⬇️ Download backup</button><button class="btn sm ghost" onclick="document.getElementById('rf').click()">Restore backup</button><input type="file" id="rf" accept=".json,application/json" hidden onchange="restoreFile(this)"><button class="btn sm ghost" onclick="resetAll()">Reset all data</button></div></div>`}
+ if(S.atab==="Manual"){const mo=S.mo,opts=S.menu.filter(m=>m.on).map(m=>`<option value="${m.id}">${m.n} (${inr(eff(m))})</option>`).join(""),mt=mo.lines.reduce((x,l)=>x+l.price*l.qty,0);
+  b=`<div class="card"><h3>Manual order</h3><p class="muted">Enter an order yourself for a walk-in, phone call or table without a QR scan. It goes straight to the chef and joins that table’s bill.</p>
+  <label for="mo-t">Table</label><select id="mo-t" onchange="S.mo.table=+this.value">${Array.from({length:S.tables},(_,i)=>`<option value="${i+1}" ${mo.table===i+1?"selected":""}>Table ${i+1}</option>`).join("")}</select>
+  <label for="mo-ph">Customer mobile (optional, for rewards)</label><input type="text" id="mo-ph" inputmode="numeric" maxlength="10" value="${q2(mo.phone)}" onchange="S.mo.phone=this.value.trim()">
+  <label for="mo-d">Dish and quantity</label><div class="row"><select id="mo-d" style="flex:1;min-width:160px">${opts}</select><input type="number" id="mo-q" min="1" value="1" style="width:70px" aria-label="Quantity"><button class="btn sm" onclick="moAdd()">Add</button></div>
+  <label for="mo-cn">Custom item (name and price)</label><div class="row"><input type="text" id="mo-cn" placeholder="Item name" style="flex:1;min-width:140px"><input type="number" id="mo-cp" min="0" placeholder="₹" style="width:80px" aria-label="Custom item price"><button class="btn sm" onclick="moCustom()">Add</button></div></div>
+  ${mo.lines.length?`<div class="card"><h3>Items</h3>${mo.lines.map((l,i)=>`<div class="row"><span>${l.qty}× ${l.name}</span><span>${inr(l.price*l.qty)} <button class="chip" aria-label="Remove ${l.name}" onclick="S.mo.lines.splice(${i},1);render()">✕</button></span></div>`).join("")}
+  <hr style="border:0;border-top:1px solid var(--line)"><div class="row"><b>Total</b><b>${inr(mt)}</b></div><br><button class="btn alt" onclick="moSend()">Send to kitchen</button></div>`:""}
+  <p class="muted">To give a manual discount on a bill, use the Cashier portal’s “Manual discount” box on that table.</p>`}
+
+ if(S.atab==="Bills"){const R=S.rep||(S.rep={from:ymd(Date.now()),to:ymd(Date.now())}),B=rangeBills(),sm=f=>B.reduce((x,b)=>x+(+f(b)||0),0),
+  tot=sm(b=>b.total),dsc=sm(b=>b.disc+b.pdisc+(b.mdisc||0)),gst=sm(b=>b.gst),svc=sm(b=>b.svc),sub=sm(b=>b.sub),by={},days={},dish={};
+  const pend=[...new Set(S.orders.map(o=>o.sid))].reduce((x,id)=>x+calc(id,S.orders.filter(o=>o.sid===id&&!o.paid)).total,0);
+  B.forEach(x=>{by[x.method]=(by[x.method]||0)+x.total;const d=ymd(x.at),y=days[d]=days[d]||{n:0,sub:0,dsc:0,gst:0,tot:0,Cash:0,UPI:0,Card:0};y.n++;y.sub+=x.sub;y.dsc+=x.disc+x.pdisc+(x.mdisc||0);y.gst+=x.gst;y.tot+=x.total;y[x.method]=(y[x.method]||0)+x.total;
+   x.lines.forEach(l=>{const n=l.name.replace(/ \(.*\)$/,"");dish[n]=(dish[n]||0)+l.qty})});
+  const th=t=>`<th style="text-align:${t==="Date"?"left":"right"};padding:6px 8px;border-bottom:2px solid var(--line)">${t}</th>`,td=(v,l)=>`<td style="text-align:${l?"left":"right"};padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap">${v}</td>`;
+  const dd=Object.entries(days).sort((a,c)=>a[0]<c[0]?1:-1),top=Object.entries(dish).sort((a,c)=>c[1]-a[1]).slice(0,8),all=R.from==="0000-00-00";
+  b=`<div class="card"><h3>Bills and sales</h3><div class="chips">${[["today","Today"],["yest","Yesterday"],["7","Last 7 days"],["month","This month"],["all","All time"]].map(([k,l])=>`<button class="chip" onclick="setRange('${k}')">${l}</button>`).join("")}</div>
+  <div class="row"><span><label for="r-f">From</label><input type="date" id="r-f" value="${all?"":R.from}" onchange="S.rep.from=this.value||ymd(Date.now());render()"></span><span><label for="r-t">To</label><input type="date" id="r-t" value="${R.to==="9999-99-99"?"":R.to}" onchange="S.rep.to=this.value||ymd(Date.now());render()"></span></div>
+  <p class="muted">Showing ${all?"all bills":R.from===R.to?R.from:R.from+" to "+R.to}: ${B.length} bill(s)</p></div>
+  <div class="grid2"><div class="card"><div class="muted">Total collected</div><h3>${inr(tot)}</h3></div><div class="card"><div class="muted">Bills</div><h3>${B.length}</h3></div><div class="card"><div class="muted">Items sales</div><h3>${inr(sub)}</h3></div><div class="card"><div class="muted">Discounts given</div><h3>${inr(dsc)}</h3></div><div class="card"><div class="muted">Service charge</div><h3>${inr(svc)}</h3></div><div class="card"><div class="muted">GST collected</div><h3>${inr(gst)}</h3></div><div class="card"><div class="muted">Average bill</div><h3>${B.length?inr(Math.round(tot/B.length)):"–"}</h3></div><div class="card"><div class="muted">Still to collect</div><h3>${inr(pend)}</h3></div></div>
+  <div class="card"><h3>Money by payment method</h3>${Object.entries(by).map(([k,v])=>`<div class="row"><span>${k}</span><b>${inr(v)}</b></div>`).join("")||`<span class="muted">No payments in this period.</span>`}</div>
+  ${dd.length>1?`<div class="card"><h3>Day by day</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><tr>${["Date","Bills","Sales","Disc.","GST","Total","Cash","UPI","Card"].map(th).join("")}</tr>${dd.map(([d,y])=>`<tr>${td(d,1)}${td(y.n)}${td(inr(y.sub))}${td(inr(y.dsc))}${td(inr(y.gst))}${td("<b>"+inr(y.tot)+"</b>")}${td(inr(y.Cash))}${td(inr(y.UPI))}${td(inr(y.Card))}</tr>`).join("")}</table></div></div>`:""}
+  ${top.length?`<div class="card"><h3>Top dishes</h3>${top.map(([k,v])=>`<div class="row"><span>${k}</span><b>${v}</b></div>`).join("")}</div>`:""}
+  <div class="card"><div class="row"><h3>All bills</h3><button class="btn sm" onclick="csvBills()" ${B.length?"":"disabled"}>⬇️ Download CSV</button></div>
+  ${B.length?B.map(x=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${x.no}</b> · Table ${x.table}<br><span class="muted">${new Date(x.at).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})} · ${x.method}</span></span><span class="row"><b>${inr(x.total)}</b><button class="btn sm ghost" onclick="printBill('${x.no}')">🖨️ View</button></span></div>`).join(""):`<p class="muted">No bills in this period yet.</p>`}</div>`}
+ $("#app").innerHTML=hdr("Admin portal","admin")+`<div class="tabs">${T.map(t=>`<button class="chip ${S.atab===t?"on":""}" onclick="S.atab='${t}';render()">${t}</button>`).join("")}</div>`+b;
+}
+function addStaff(){const n=$("#sn").value.trim(),u=$("#su").value.trim().toLowerCase(),p=$("#sp").value.trim(),r=$("#sr").value;
+ if(!n||!u||p.length<4)return toast("Enter a name, a username and a 4-digit PIN.");if(S.staff.some(s=>s.user===u))return toast("That username is taken.");
+ const s={id:S.nextStaff++,name:n,role:r,user:u,pin:p};if(r==="waiter"){s.on=false;s.free=true;s.tables=[]}S.staff.push(s);toast(n+" added");render()}
+function delStaff(id){S.staff=S.staff.filter(s=>s.id!==id);S.dels=(S.dels||[]).concat("staff/"+id);render()}
+const q2=v=>String(v).replace(/"/g,"&quot;");
+function setOff(id,k,v){const m=S.menu.find(x=>x.id===id);m.off=m.off||{t:"pct",v:0};m.off[k]=k==="v"?Math.max(0,+v||0):v;if(m.off.t==="pct"&&m.off.v>100)m.off.v=100;render()}
+function setCfg(k,v,mn,mx){S.cfg[k]=Math.min(mx,Math.max(mn,+v||0));render()}
+function gstStep(d){S.cfg.gst=Math.min(28,Math.max(0,Math.round((S.cfg.gst+d)*10)/10));render()}
+function setMd(id,v){S.tabs[id].mdisc=Math.max(0,+v||0);render()}
+function moLine(n,pr,q){const f=S.mo.lines.find(l=>l.name===n&&l.price===pr);if(f)f.qty+=q;else S.mo.lines.push({key:"m:"+n,name:n,qty:q,adds:[],price:pr});render()}
+function moAdd(){const m=S.menu.find(x=>x.id==$("#mo-d").value);if(m)moLine(m.n,eff(m),Math.max(1,+$("#mo-q").value||1))}
+function moCustom(){const n=$("#mo-cn").value.trim(),v=$("#mo-cp").value;if(!n||v===""||+v<0)return toast("Enter an item name and a price.");moLine(n,+v,1)}
+function moSend(){const mo=S.mo,ph=mo.phone;if(!mo.lines.length)return;if(ph&&!/^\d{10}$/.test(ph))return toast("Mobile must be 10 digits, or leave it empty.");
+ let sid=Object.keys(S.tabs).map(Number).reverse().find(id=>S.tabs[id].table===mo.table&&S.orders.some(o=>o.sid===id&&!o.paid));
+ if(!sid){sid=newSid();S.tabs[sid]={table:mo.table,rating:0,review:""}}
+ const T=S.tabs[sid];if(ph){S.members[ph]=S.members[ph]||{visits:0,points:0,spent:0};T.phone=ph;T.tier=tier(S.members[ph])}
+ getId("order",id=>{const t=mo.lines.reduce((x,l)=>x+l.price*l.qty,0),o={id,table:mo.table,lines:mo.lines.map(l=>({...l})),total:t,free:S.cfg.freeAt>0&&t>=S.cfg.freeAt,sid,status:"Placed",waiter:null,paid:false,method:null,rating:0,review:"",at:Date.now()};
+ S.orders.push(o);S.mo.lines=[];toast("Order #"+o.id+" sent to the chef for Table "+mo.table);render()})}
+const ymd=t=>new Date(t).toLocaleDateString("en-CA");
+function rangeBills(){const R=S.rep||(S.rep={from:ymd(Date.now()),to:ymd(Date.now())});return S.bills.filter(b=>{const d=ymd(b.at);return d>=R.from&&d<=R.to}).sort((a,b)=>b.at-a.at)}
+function setRange(k){const t=new Date(),d=n=>{const x=new Date(t);x.setDate(x.getDate()-n);return ymd(x)};
+ S.rep=k==="today"?{from:d(0),to:d(0)}:k==="yest"?{from:d(1),to:d(1)}:k==="7"?{from:d(6),to:d(0)}:k==="month"?{from:ymd(new Date(t.getFullYear(),t.getMonth(),1)),to:d(0)}:{from:"0000-00-00",to:"9999-99-99"};render()}
+function csvBills(){const B=rangeBills(),q=v=>'"'+String(v).replace(/"/g,'""')+'"',R=S.rep;
+ const rows=[["Bill no","Date","Time","Table","Mobile","Payment","Items sales","Discount","Service charge","GST","Total"]].concat(B.map(b=>{const d=new Date(b.at);return [b.no,ymd(b.at),d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}),b.table,b.phone?"XXXXXX"+b.phone.slice(-4):"",b.method,b.sub,b.disc+b.pdisc+(b.mdisc||0),b.svc||0,b.gst,b.total]}));
+ saveBlob(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"}),"bhojanam-bills-"+R.from+"-to-"+R.to+".csv");toast("CSV downloaded")}
+function addDish(){const n=$("#mn").value.trim(),p=+$("#mp").value;if(!n||!p)return toast("Enter a dish name and price.");
+ S.menu.push({id:S.nextMenu++,n,d:"Chef’s special",p,v:+$("#mv").value,c:$("#mc").value||"Mains",e:"🍽️",on:1,a:[]});toast(n+" added");render()}
+function setWaiter(t,id){S.staff.forEach(s=>{if(s.tables)s.tables=s.tables.filter(x=>x!==t)});const w=S.staff.find(s=>s.id==id);if(w)w.tables.push(t)}
+function fixT(){S.staff.forEach(s=>{if(s.tables)s.tables=s.tables.filter(x=>x<=S.tables)})}
+function adm(id,k){const s=S.staff.find(x=>x.id===id);s[k]=!s[k];assign();render()}
+/* ---------- Saving (survives refresh) ---------- */
+const KEY="bhojanam_v1",KEYS=["cfg","menu","staff","tables","orders","tabs","bills","members","nextId","nextStaff","nextMenu","nextSid","sess","sid","table","step","cart","oid","atab","mo"];
+function snap(){const o={};KEYS.forEach(k=>o[k]=S[k]);return o}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){if(!S.noStore){S.noStore=1;toast("This browser can’t save data, so a refresh will reset everything. Use Download backup in Admin → Settings.")}}if(cloud)queueSync()}
+function restore(j){KEYS.forEach(k=>{if(j[k]!==undefined)S[k]=k==="cfg"?{...S.cfg,...j.cfg}:j[k]})}
+function backup(){saveBlob(new Blob([JSON.stringify(snap(),null,1)],{type:"application/json"}),"bhojanam-backup.json");toast("Backup downloaded")}
+function restoreFile(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{restore(JSON.parse(r.result));save();toast("Backup restored");render()}catch(e){toast("That file isn’t a valid backup.")}};r.readAsText(f)}
+function resetAll(){if(confirm("Erase all orders, bills, members and settings on this device?")){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}}
+try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)restore(j)}catch(e){}
+/* ---------- Cloud sync (Supabase REST, no SDK) ---------- */
+const rk=x=>x===undefined?-1:ST.indexOf(JSON.parse(x));
+const arr=(n,k)=>({get:()=>S[n].map(x=>[String(x[k]),x]),put:(key,r)=>{const i=S[n].findIndex(x=>String(x[k])===key);if(i<0)S[n].push(r);else S[n][i]=r;S[n].sort((a,b)=>(a[k]>b[k])-(a[k]<b[k]))},del:key=>{S[n]=S[n].filter(x=>String(x[k])!==key)}});
+const obj=n=>({get:()=>Object.entries(S[n]),put:(key,r)=>{S[n][key]=r}});
+const COLS={cfg:{one:1,get:()=>S.cfg,put:r=>{S.cfg={...S.cfg,...r}}},
+ meta:{one:1,get:()=>({tables:S.tables,nextMenu:S.nextMenu,nextStaff:S.nextStaff}),put:r=>{if(r.tables)S.tables=r.tables;if(r.nextMenu)S.nextMenu=Math.max(S.nextMenu,r.nextMenu);if(r.nextStaff)S.nextStaff=Math.max(S.nextStaff,r.nextStaff)}},
+ menu:arr("menu","id"),staff:arr("staff","id"),orders:arr("orders","id"),bills:arr("bills","no"),tabs:obj("tabs"),members:obj("members")};
+const stab=(k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(o[kk]=x[kk],o),{}):x;
+const flat=r=>{const o={};Object.entries(r).forEach(([k,v])=>{if(v!==undefined)o[k]=JSON.stringify(v,stab)});return o};
+const cbase={};
+const su=p=>cloud.url.replace(/\/+$/,"")+"/rest/v1"+p;
+async function sreq(p,opt){const r=await fetch(su(p),{...opt,headers:{apikey:cloud.key,...(/^eyJ/.test(cloud.key)?{Authorization:"Bearer "+cloud.key}:{}),"Content-Type":"application/json",...(opt&&opt.headers)}});
+ if(!r.ok){let m="";try{m=(await r.json()).message||""}catch(e){}throw new Error(r.status+(m?" "+m:""))}return r}
+const rpc=async(fn,args)=>(await sreq("/rpc/"+fn,{method:"POST",body:JSON.stringify(args)})).json();
+const cloudCounter=(name,floor,consume)=>consume?rpc("next_counter",{n:name}):rpc("bump_counter",{n:name,f:floor||0});
+async function pullRows(since){let rows=[],off=0;for(;;){const r=await (await sreq("/records?select=col,key,data,updated_at&order=updated_at.asc&limit=1000&offset="+off+(since?"&updated_at=gt."+encodeURIComponent(since):""))).json();rows=rows.concat(r);if(r.length<1000)break;off+=1000}return rows}
+function queueSync(){clearTimeout(syncT);syncT=setTimeout(cloudSync,300)}
+function cloudSync(){if(!cloud)return Promise.resolve();if(!syncP)syncP=doSync().finally(()=>{syncP=null});return syncP}
+function cloudErr(e){const m=String(e&&e.message||e);return /Load failed|Failed to fetch|NetworkError|network|offline|timed? ?out/i.test(m)?"net":/^(401|403)|Invalid API key|JWT/i.test(m)?"key":/404|PGRST|does not exist|schema cache/i.test(m)?"sql":"other"}
+function cloudMsg(e){return {net:"Can’t reach Supabase from this page. If the file is open inside the Claude app or another in-app viewer, open it in Safari or Chrome, or host it online, then try again.",key:"Supabase rejected the key. Check that the publishable (anon) key is copied exactly.",sql:"The database isn’t set up yet. Run supabase-setup.sql in the Supabase SQL Editor.",other:"Couldn’t connect ("+(e&&e.message)+")."}[cloudErr(e)]}
+function cloudStatus(t){S.cloudStatus=t;const e=$("#cl-st");if(e)e.textContent=t}
+function softRender(){const a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){S.pend=1;return}rerender()}
+async function doSync(){
+ try{
+  const init=!S.lastPull,deep=init||(S.n=(S.n||0)+1)%12===0,since=deep?null:new Date(new Date(S.lastPull)-3000).toISOString(),rows=await pullRows(since),R={};let maxT=S.lastPull||"";
+  rows.forEach(r=>{(R[r.col]=R[r.col]||{})[r.key]=r.data;if(r.updated_at>maxT)maxT=r.updated_at});
+  const items={},nb={},dels=S.dels||[];let changed=false;
+  dels.forEach(d=>{const i=d.indexOf("/");items[d]={col:d.slice(0,i),key:d.slice(i+1),del:true};delete cbase[d]});
+  Object.entries(COLS).forEach(([cn,C])=>{
+   if(custOnly&&cn==="staff")return;
+   const pushOnly=custOnly&&cn==="bills",Rm=R[cn]||{},L=new Map(C.one?[["_",C.get()]]:C.get());
+   if(cn==="staff"&&deep&&Object.keys(Rm).length)[...L.keys()].forEach(k=>{if(!Rm[k]&&!dels.includes(cn+"/"+k)&&(init||cbase[cn+"/"+k])){C.del(k);L.delete(k);delete cbase[cn+"/"+k];changed=true}});
+   new Set([...L.keys(),...(pushOnly?[]:Object.keys(Rm))]).forEach(k=>{const path=cn+"/"+k;if(dels.includes(path))return;
+    const l=L.get(k),Lf=l?flat(l):{},Bf=cbase[path]||{},Rf=pushOnly?{...Bf}:(Rm[k]?flat(Rm[k]):(init?{}:{...Bf})),M={};
+    new Set([...Object.keys(Lf),...Object.keys(Rf)]).forEach(f=>{const lv=Lf[f],rv=Rf[f],bv=Bf[f];let m;
+     if(lv===rv)m=lv;else if(lv===bv)m=rv;else if(rv===bv)m=lv;else m=f==="status"?(rk(lv)>=rk(rv)?lv:rv):rv;
+     if(m!==undefined)M[f]=m;
+     if(m!==rv)(items[path]=items[path]||{col:cn,key:k,patch:{}}).patch[f]=m===undefined?null:JSON.parse(m)});
+    if(JSON.stringify(M)!==JSON.stringify(Lf)){const n={};Object.entries(M).forEach(([f,v])=>n[f]=JSON.parse(v));
+     if(cn==="orders"){if(!l&&S.sess.chef&&n.status==="Placed")toast("New order #"+n.id+" · Table "+n.table);
+      if(l&&l.status!==n.status&&n.sid===S.sid)toast(n.status==="Ready"?"🔔 Order #"+n.id+" is ready":n.status==="PickedUp"?"🚶 Order #"+n.id+" is on the way":n.status==="Delivered"?"🍽️ Order #"+n.id+" delivered":"Order #"+n.id+": "+lb(n.status));
+      if(l&&n.waiter&&n.waiter!==l.waiter&&n.waiter===S.sess.waiter)toast("New delivery: Table "+n.table)}
+     C.one?C.put(n):C.put(k,n);changed=true}
+    nb[path]=M})});
+  const list=Object.values(items);if(list.length)await rpc("merge_records",{items:list});
+  Object.assign(cbase,nb);S.lastPull=maxT;S.dels=[];
+  cloudStatus("✓ Synced at "+new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit"}));
+  if(changed){try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}softRender()}
+ }catch(e){cloudStatus(cloudErr(e)==="net"?"⚠ Can’t reach Supabase from this page (offline, or an in-app viewer). Working on this device only; open the file in Safari or Chrome, or host it online.":"⚠ "+cloudMsg(e))}
+}
+function startPoll(){if(!S.poll)S.poll=setInterval(cloudSync,2500)}
+async function cloudOn(){const prev=cloud,url=$("#cl-url").value.trim(),key=$("#cl-key").value.trim();
+ if(!/^https?:\/\/.+/.test(url)||!key)return toast("Paste the Project URL (https://…supabase.co) and the anon key.");
+ cloud={url,key};try{localStorage.setItem("bhojanam_cloud",JSON.stringify(cloud));localStorage.removeItem("bhojanam_cloud_off")}catch(e){}
+ toast("Connecting…");
+ try{await cloudCounter("order",Math.max(0,...S.orders.map(o=>o.id-100)),0);await cloudCounter("bill",S.bills.length,0);S.lastPull=null;await cloudSync();startPoll();render()}
+ catch(e){cloud=prev;try{if(prev)localStorage.setItem("bhojanam_cloud",JSON.stringify(prev));else localStorage.removeItem("bhojanam_cloud")}catch(x){}toast(cloudMsg(e));render()}}
+function cloudOff(){cloud=null;S.lastPull=null;try{localStorage.removeItem("bhojanam_cloud");localStorage.setItem("bhojanam_cloud_off","1")}catch(e){}toast("Cloud sync turned off. Data stays on this device.");render()}
+const SQLTXT=`-- Kurukunda's Bhojanam: Supabase setup
+-- Supabase dashboard -> SQL Editor -> New query -> paste this whole file -> Run.
+
+create table if not exists public.records (
+  col text not null,
+  key text not null,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  primary key (col, key)
+);
+create index if not exists records_updated_idx on public.records (updated_at);
+
+create table if not exists public.counters (
+  name text primary key,
+  value bigint not null default 0
+);
+
+-- Saves only the fields that changed, so two devices editing one order do not overwrite each other.
+create or replace function public.merge_records(items jsonb) returns void
+language plpgsql as $$
+declare it jsonb;
+begin
+  for it in select * from jsonb_array_elements(items) loop
+    if coalesce(it->>'del', 'false') = 'true' then
+      delete from public.records where col = it->>'col' and key = it->>'key';
+    else
+      insert into public.records (col, key, data, updated_at)
+      values (it->>'col', it->>'key', coalesce(it->'patch', '{}'::jsonb), now())
+      on conflict (col, key) do update
+        set data = public.records.data || excluded.data, updated_at = now();
+    end if;
+  end loop;
+end $$;
+
+-- Order and bill numbers that never repeat, even when two phones order at the same moment.
+create or replace function public.next_counter(n text) returns bigint
+language sql as $$
+  insert into public.counters (name, value) values (n, 1)
+  on conflict (name) do update set value = public.counters.value + 1
+  returning value;
+$$;
+
+create or replace function public.bump_counter(n text, f bigint) returns bigint
+language sql as $$
+  insert into public.counters (name, value) values (n, greatest(f, 0))
+  on conflict (name) do update set value = greatest(public.counters.value, excluded.value)
+  returning value;
+$$;
+
+-- Access. These rules let the app work with the public "anon" key.
+-- Anyone who has the project URL and key can read and write, so tighten them before real customers use it.
+alter table public.records enable row level security;
+alter table public.counters enable row level security;
+drop policy if exists "bhojanam open records" on public.records;
+create policy "bhojanam open records" on public.records for all to anon, authenticated using (true) with check (true);
+drop policy if exists "bhojanam open counters" on public.counters;
+create policy "bhojanam open counters" on public.counters for all to anon, authenticated using (true) with check (true);
+
+-- Handy reports you can open in Table Editor / SQL Editor.
+create or replace view public.bill_report with (security_invoker = true) as
+select
+  data->>'no' as bill_no,
+  to_timestamp(((data->>'at')::double precision) / 1000) as billed_at,
+  (data->>'table')::int as table_no,
+  data->>'method' as payment_method,
+  (data->>'sub')::numeric as subtotal,
+  coalesce((data->>'disc')::numeric, 0) + coalesce((data->>'pdisc')::numeric, 0) + coalesce((data->>'mdisc')::numeric, 0) as discount,
+  coalesce((data->>'svc')::numeric, 0) as service_charge,
+  (data->>'gst')::numeric as gst,
+  (data->>'total')::numeric as total
+from public.records
+where col = 'bills';
+
+create or replace view public.daily_sales with (security_invoker = true) as
+select
+  (billed_at at time zone 'Asia/Kolkata')::date as day,
+  count(*) as bills,
+  sum(subtotal) as items_sales,
+  sum(discount) as discounts,
+  sum(service_charge) as service_charge,
+  sum(gst) as gst,
+  sum(total) as total_collected,
+  coalesce(sum(total) filter (where payment_method = 'Cash'), 0) as cash,
+  coalesce(sum(total) filter (where payment_method = 'UPI'), 0) as upi,
+  coalesce(sum(total) filter (where payment_method = 'Card'), 0) as card
+from public.bill_report
+group by 1
+order by 1 desc;
+`;
+function dlSql(){saveBlob(new Blob([SQLTXT],{type:"text/plain"}),"supabase-setup.sql")}
+function cloudCard(){
+ const base=location.href.split(/[?#]/)[0],q=cloud?"?sb="+encodeURIComponent(cloud.url)+"&key="+encodeURIComponent(cloud.key):"";
+ return `<div class="card"><h3>☁️ Cloud sync (Supabase)</h3><p class="muted">Keeps orders, bills and settings in your own Supabase database, shared live between customers’ phones, the kitchen, waiters, cashier and admin. It also keeps your bills safe if a browser is cleared.</p>
+ ${cloud?`<p class="price" id="cl-st">${S.cloudStatus||"Connecting…"}</p><button class="btn ghost sm" onclick="cloudOff()">Disconnect</button>
+ <label for="cl-links">Customer QR links (one per table)</label><textarea id="cl-links" readonly rows="5" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:13px ui-monospace,monospace">${Array.from({length:S.tables},(_,i)=>base+q+"&table="+(i+1)).join("\n")}</textarea>
+ <p class="muted">Host this HTML file online (Netlify Drop, GitHub Pages or Vercel), then make one QR code per link. Staff open the hosted page once with this link on each device: <b>${base+q}</b></p>`
+ :`<label for="cl-url">Project URL</label><input type="text" id="cl-url" placeholder="https://abcdxyz.supabase.co"><label for="cl-key">Anon public key</label><input type="password" id="cl-key"><br><br><button class="btn" onclick="cloudOn()">Connect and upload</button> <button class="btn ghost" onclick="dlSql()">⬇️ Download supabase-setup.sql</button>`}
+ <details style="margin-top:10px"><summary>How to set it up</summary><ol class="muted"><li>Create a free project at supabase.com.</li><li>Open SQL Editor, paste the contents of supabase-setup.sql and press Run.</li><li>Open Project Settings → API. Copy the Project URL and the anon public key into the boxes above.</li><li>Press Connect. Everything on this device uploads.</li></ol>
+ <p class="muted"><b>Before real customers:</b> the setup file lets anyone who has the URL and key read and write, and staff PINs and member numbers are stored in the database. Add Supabase Auth and stricter row rules before going live.</p></details></div>`}
+
+const QP=new URLSearchParams(location.search);
+if(QP.get("sb")&&QP.get("key")){cloud={url:QP.get("sb"),key:QP.get("key")};try{localStorage.setItem("bhojanam_cloud",JSON.stringify(cloud))}catch(e){}}
+else{try{cloud=JSON.parse(localStorage.getItem("bhojanam_cloud")||"null")}catch(e){}
+ if(!cloud){let off=false;try{off=!!localStorage.getItem("bhojanam_cloud_off")}catch(e){}if(!off&&CLOUD_DEFAULT.url)cloud={...CLOUD_DEFAULT}}}
+custOnly=QP.has("table");
+{const qt=+QP.get("table");if(qt>=1&&qt<=S.tables){S.welcome=false;S.role="cust";
+ const ex=S.sid&&S.table===qt&&S.tabs[S.sid]&&S.step!=="scan"&&(!mine().length||mine().some(o=>!o.paid));if(!ex)scan(qt)}}
+document.addEventListener("focusout",()=>{if(S.pend){S.pend=0;setTimeout(softRender,60)}});
+async function initCloud(){try{await cloudCounter("order",Math.max(0,...S.orders.map(o=>o.id-100)),0);await cloudCounter("bill",S.bills.length,0)}catch(e){}startPoll();cloudSync()}
+if(cloud)initCloud();
+document.addEventListener("change",()=>setTimeout(save,0));window.addEventListener("pagehide",save);
+render();
+</script>
+</body>
+</html>
